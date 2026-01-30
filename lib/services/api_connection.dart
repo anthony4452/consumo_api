@@ -1,50 +1,60 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class ApiConnection {
-  static const String baseUrl = "http://172.16.81.45:8000/api/";
+  static final ApiConnection instance = ApiConnection.internal();
+  factory ApiConnection() => instance;
 
-  Future<dynamic> get(String endpoint) async {
-    final response = await http.get(
-      Uri.parse(baseUrl + endpoint),
-      headers: {'Accept': 'application/json'},
-    );
+  ApiConnection.internal();
 
-    return json.decode(response.body);
+  final String baseUrl = "http://172.16.81.18:8000/api/";
+
+  // Funcion para metodo GET
+  Future<List<dynamic>> get(String servicio) async {
+    // http://localhost:8000/api/autores
+    final response = await http.get(Uri.parse("$baseUrl$servicio"));
+    if (response.statusCode != 200) {
+      throw Exception("Error en la consulta ${response.body}");
+    }
+    return jsonDecode(response.body);
   }
 
-  Future<dynamic> post(String endpoint, Map<String, dynamic> data) async {
+  // Funcion para metodo POST
+  Future<dynamic> post(String servicio, Map<String, dynamic> data) async {
+    // http://localhost:8000/api/autores
     final response = await http.post(
-      Uri.parse(baseUrl + endpoint),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
+      Uri.parse("$baseUrl$servicio"),
       body: jsonEncode(data),
+      headers: {"Content-Type": "application/json"},
     );
-
-    return json.decode(response.body);
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception("Error en la consulta ${response.body}");
+    }
+    return jsonDecode(response.body);
   }
 
-  Future<dynamic> put(String endpoint, Map<String, dynamic> data) async {
-    final response = await http.put(
-      Uri.parse(baseUrl + endpoint),
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
+  // Funcion para metodo PATCH
+  Future<dynamic> patch(String servicio, Map<String, dynamic> data) async {
+    // http://localhost:8000/api/autores/1
+    final response = await http.patch(
+      Uri.parse("$baseUrl$servicio"),
       body: jsonEncode(data),
+      headers: {"Content-Type": "application/json"},
     );
-
-    return json.decode(response.body);
+    if (response.statusCode != 200) {
+      throw Exception("Error en la consulta ${response.body}");
+    }
+    return jsonDecode(response.body);
   }
 
-  Future<int> delete(String endpoint) async {
-    final response = await http.delete(
-      Uri.parse(baseUrl + endpoint),
-      headers: {'Accept': 'application/json'},
-    );
-
-    return response.statusCode;
+  // Funcion para metodo DELETE
+  Future<int> delete(String servicio) async {
+    // http://localhost:8000/api/autores
+    final response = await http.delete(Uri.parse("$baseUrl$servicio"));
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception("Error en la consulta ${response.body}");
+    }
+    return 1;
   }
 }
